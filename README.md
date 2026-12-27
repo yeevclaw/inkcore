@@ -1,6 +1,6 @@
 # 硯心 Inkcore
 
-硯心 Inkcore 是面向 macOS Apple Silicon／macOS 27 Golden Gate 的現代化倉頡／注音輸入法專案，目標是延續 Yahoo! KeyKey（奇摩輸入法）的經典輸入手感，以及「注音打完反查倉頡字根」等核心體驗。
+硯心 Inkcore 是面向 macOS Apple Silicon／未來移除 Rosetta 的 macOS 版本（macOS 27 的正式名稱尚未確認）的現代化倉頡／注音輸入法專案，目標是延續 Yahoo! KeyKey（奇摩輸入法）的經典輸入手感，以及「注音打完反查倉頡字根」等核心體驗。
 
 > 本專案為開源輸入法的延續與相容性改造，非 Yahoo 官方產品，與 Yahoo 無任何官方關係。
 

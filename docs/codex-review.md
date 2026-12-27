@@ -1,6 +1,6 @@
 # 複審結論｜需修訂項目清單
 
-**ChiaKey v2.1.0-beta.4 的官方 macOS 安裝包缺少獨立反查模組，靜態證據成立。** 報告把這個結論延伸到尚未檢查的 v2.0.1，並把「模組缺件」直接估成「只改一處就符合驗收」，這兩點需要修正。建議保留 **先在 Jeff 的 Mac 驗證官方版，再決定是否本機修改、自用免年費、暫不建 GitHub Fork** 的方向。工時、並存方式及反查實作路線要等固定版本的 Mac 基線確認後再定。
+**ChiaKey v2.1.0-beta.4 的官方 macOS 安裝包缺少獨立反查模組，靜態證據成立。** 報告把這個結論延伸到尚未檢查的 v2.0.1，並把「模組缺件」直接估成「只改一處就符合驗收」，這兩點需要修正。建議保留 **先在專案擁有者的 Mac 驗證官方版，再決定是否本機修改、自用免年費、暫不建 GitHub Fork** 的方向。工時、並存方式及反查實作路線要等固定版本的 Mac 基線確認後再定。
 
 ## 關鍵發現｜部分成立
 
@@ -25,16 +25,16 @@
 | 2｜**重大缺口** | MD 98、126、132、148、200–205；HTML 72–75、189–195 | 靜態方案須把 C++ 來源及相依、編譯定義與初始化接進 Mac target。bundle 方案須驗證實際搜尋路徑，空的 Copy Files 階段和使用者路徑的證據不足以保證複製後即載入。企劃書還要求根名＋英文碼、多碼順序、無資料提示、焦點及下一鍵。 載入器（sources/chiakey-OpenVanillaLoader.mm:546） 反查處理（sources/chiakey-OVAFReverseLookup.cpp:74） [企劃書 §3.1](spec-v0.1.md)（spec-v0.1.md:81） | Phase 2 先做固定 SHA 的原生 ARM64 基線建置，再證明模組載入、反查表及設定識別碼接通、IMK 送字後提示有效。以企劃書案例驗收英文碼、多碼、罕用字、查無資料、注音／倉頡切換和焦點。把「只改一處」改為「優先修反查」，工期待原型後重估。 |
 | 3｜**實質錯誤** | MD 135、187、239；HTML 105–106、216 | 報告引用的同一份 `CONTRIBUTING` 在第 65 行概述 `ChiaKey.app`，第 72 行明寫先設定 Dev 身分、再原子替換 `ChiaKeyDev.app`。由此直接判定腳本會覆蓋正式版不成立。同一安裝路徑會覆寫檔案，同一輸入來源識別則可能造成註冊衝突。 CONTRIBUTING（sources/chiakey-CONTRIBUTING.md:65） Xcode bundle IDs（sources/chiakey-project.pbxproj:4269） | 讀所選 SHA 的腳本與 plist，優先驗證上游 Dev 身分。核對安裝路徑、主程式和輔助程式 ID、IMK 連線名稱、輸入模式識別碼、偏好設定、詞庫路徑與更新、移除目標。以兩版同時列出、切換、升級與移除後均保留正確資料為驗收。 |
 | 4｜**重大缺口** | MD 52、130、133、146、158–164；HTML 169、195、215–217、277 | 把 Apple 的免費 Xcode 裝置測試當成 ad-hoc 安裝 IMK 的主要依據，並把「強制打開」寫成普遍可用。官方流程本身分開使用 Developer ID Application、Developer ID Installer、公證及 Gatekeeper 檢查。#191 移除的是 ChiaKey 自己的舊外掛驗簽，Hardened Runtime 的程式庫驗證另受成品簽章及權利設定影響。 發佈腳本（sources/chiakey-build-release-package.sh:391） 公證及釘選（sources/chiakey-build-release-package.sh:519） PR #191（sources/chiakey-pr-191.json:1） | 自用用本機 ad-hoc `.app` 實測，驗收是在 SIP、Gatekeeper 原設定下可加入、切換和打字。下載的未公證品能否個別放行取決於實際系統判定與管理政策。公開發佈則寫清楚 App 與巢狀元件簽章、pkg 簽章、`notarytool`、釘選與成品驗證的順序。另以成品權利設定及載入紀錄判斷外部 bundle 是否可用。 |
-| 5｜**重大缺口** | MD 54、130、150、161–162；HTML 165、178、279–280 | 沒有 Jeff 的 Mac 仍可能由可用的 macOS runner 建出 pkg，但上游實際 runner 配額、備援可用性、簽章與公證條件均待確認。`xcode-27` 是 runner 標籤。備援只在主 runner 未回報 acquired 時啟動，編譯失敗不會切換。Linux 可做靜態與適用的核心測試，無法跑此 Xcode／IMK 流程。 主工作流程（sources/chiakey-wf-release.yml:246） macOS 工作流程（sources/chiakey-wf-release-macos.yml:69） 發佈閘門（sources/chiakey-wf-release-macos.yml:158） | 明列「Mac runner 可建置」「無簽章條件的 dry-run 產物」「供一般使用者安裝的正式 pkg」「Jeff 的互動驗收」各自的門檻。以 `sw_vers`、`uname -m`、`xcodebuild -version` 記錄實機 OS build、架構及工具鏈。macOS 27 相容性與 Golden Gate 名稱維持待確認。 |
+| 5｜**重大缺口** | MD 54、130、150、161–162；HTML 165、178、279–280 | 沒有專案擁有者的 Mac 仍可能由可用的 macOS runner 建出 pkg，但上游實際 runner 配額、備援可用性、簽章與公證條件均待確認。`xcode-27` 是 runner 標籤。備援只在主 runner 未回報 acquired 時啟動，編譯失敗不會切換。Linux 可做靜態與適用的核心測試，無法跑此 Xcode／IMK 流程。 主工作流程（sources/chiakey-wf-release.yml:246） macOS 工作流程（sources/chiakey-wf-release-macos.yml:69） 發佈閘門（sources/chiakey-wf-release-macos.yml:158） | 明列「Mac runner 可建置」「無簽章條件的 dry-run 產物」「供一般使用者安裝的正式 pkg」「專案擁有者的互動驗收」各自的門檻。以 `sw_vers`、`uname -m`、`xcodebuild -version` 記錄實機 OS build、架構及工具鏈。macOS 27 相容性與 Golden Gate 名稱維持待確認。 |
 | 6｜**重大缺口** | MD 67、130–133、160、184；HTML 178–181、192、216 | 報告已有登出重登提示，仍缺少確認目前載入哪一版的步驟。上游另記載 dev helper 的固定詞庫相依、首次透過 `gh` 取用、本機套件選項。beta.4 release notes 又列有 #195 的 dev 安裝啟動修正，正式版 helper 行為需獨立查證。 CONTRIBUTING（sources/chiakey-CONTRIBUTING.md:58） beta.4 release notes（sources/chiakey-releases.json:1） | 把首次安裝、同身分升級、Dev 並存和回退納入驗收。切離再切回，查執行檔位置、版本與輸入來源。系統仍顯示舊版或未出現時，登出重登後再核對。建置前確認固定版本的依賴能取得，必要時走文件提供的本機詞庫套件路徑。 |
 | 7｜**重大缺口** | MD 27、149、179、205；HTML 75、164、182、267 | 兩份樹中的 `cj-ext.cin` blob 同為 `5eb006320eece84cf794f27e0f390a47310c894d`。這只支持該檔相同。beta.2 已明列聯想詞改成自訂詞優先，排序風險超過動態字頻設定。arm64 #14 只能提供測試案例。 ChiaKey 樹（sources/chiakey-tree.json:1） 原版樹（sources/keykey-tree.json:1） beta.2 release notes（sources/chiakey-releases.json:1） arm64 #14（sources/arm64-issue-14.json:1） | 20 組可做初篩。固定倉頡版本、表格、設定與詞庫，分別記錄直碼、萬用碼、翻頁與聯想，區分乾淨和已學習狀態。若差異來自設定或資料，先從該層處理。若差異在候選合併或排序演算法，另立相容工作項目，工時待定位。 |
 | 8｜**重大缺口** | MD 101、130、163、262；HTML 170、179、281 | 舊版必須能執行並回應匯出，Rosetta 2 只是 Apple Silicon 上的文件前提。報告有備份提示，缺少搬遷驗收和回退。beta.4 修過不完整備份清掉學習資料及資料庫忙碌時誤報成功等情況，使用 v2.0.1 時尤其應查版本差異。 ChiaKey README（sources/chiakey-README.MD:46） beta.4 release notes（sources/chiakey-releases.json:1） | 先保全舊資料，讓仍可執行的原程式走官方匯出。以隔離資料路徑試匯，驗證自訂詞、學習記錄、自訂訊息與 CIN、重複項和失敗回復。舊程式無法執行或回應時標搬遷待確認，依備份或既有合法匯出檔評估。 |
-| 9｜**實質錯誤** | MD 151、156–157、178；HTML 77、166、232、269、275 | README 無相關描述不足以推翻小麥注音的反查能力，MD 自己也把 `?` 是否提供倉頡碼列待確認。Issue 查詢只支持「本次搜尋沒找到」。把 `.cin` 匯入與自動更新存在視為 F08、F12 已滿足，漏掉相容表、升級保留、安全驗證及回退。 小麥注音 release 資料（sources/mcbopomofo-releases.json:1） ChiaKey CIN 文件（sources/chiakey-README.MD:111） [企劃書 F08／F12](spec-v0.1.md)（spec-v0.1.md:73） | 小麥注音標「待確認有無符合送字後提示的功能」，Issue 結論附搜尋範圍與抓取時間。F08、F12 依 Jeff 核准的自用範圍決定延期，保留驗收狀態。 |
+| 9｜**實質錯誤** | MD 151、156–157、178；HTML 77、166、232、269、275 | README 無相關描述不足以推翻小麥注音的反查能力，MD 自己也把 `?` 是否提供倉頡碼列待確認。Issue 查詢只支持「本次搜尋沒找到」。把 `.cin` 匯入與自動更新存在視為 F08、F12 已滿足，漏掉相容表、升級保留、安全驗證及回退。 小麥注音 release 資料（sources/mcbopomofo-releases.json:1） ChiaKey CIN 文件（sources/chiakey-README.MD:111） [企劃書 F08／F12](spec-v0.1.md)（spec-v0.1.md:73） | 小麥注音標「待確認有無符合送字後提示的功能」，Issue 結論附搜尋範圍與抓取時間。F08、F12 依專案擁有者核准的自用範圍決定延期，保留驗收狀態。 |
 | 10｜**建議** | MD 5、111–112、130、133、157；HTML 176–185、216、275 | 手機版是有共同結論的摘要，但 MD 宣稱內容一致。HTML 將倉頡、反查標 ②③，MD 第 4 步將反查、倉頡標 ①②。HTML 把登出重登直接列入 Phase 0，MD 在 H15 才交代。HTML 也省去小麥注音 `?` 的待確認。 [MD Phase 0](eval-report.md)（eval-report.md:107） HTML Phase 0（keykey-modern-eval.html:176） | 將「內容一致」改為「手機版摘要」。統一兩版流程編號、失敗分支、版本證據、驗證狀態和必要的安裝條件。 |
 
 ## 路線判定
 
-**R1 適合作為有條件的自用試作。** 先在同一台 Mac 用固定版本確認官方包可裝、倉頡可接受、反查缺口可重現，接著證明上游 Dev 版能原生建置、註冊與回退，再接反查。若這條路通過，維護本機修改、暫不 Fork、暫不付年費都合理。若 Jeff 仍要原企劃的完整 P0、詞庫搬遷及發佈交付，應保留其驗收要求，先由 Jeff 決定是否縮小範圍。Rime 的存證只支持拼音觸發的倉頡反查，可列替代體驗，尚未證明符合注音送字後提示。
+**R1 適合作為有條件的自用試作。** 先在同一台 Mac 用固定版本確認官方包可裝、倉頡可接受、反查缺口可重現，接著證明上游 Dev 版能原生建置、註冊與回退，再接反查。若這條路通過，維護本機修改、暫不 Fork、暫不付年費都合理。若專案擁有者仍要原企劃的完整 P0、詞庫搬遷及發佈交付，應保留其驗收要求，先由專案擁有者決定是否縮小範圍。Rime 的存證只支持拼音觸發的倉頡反查，可列替代體驗，尚未證明符合注音送字後提示。
 
 ## 完成標準逐條回報
 
@@ -50,4 +50,4 @@
 
 **實際跑過的驗證** `rg`、`nl`、`sed` 用於行號與內容對照。`wc -l` 回報抓取紀錄 68 行。`python3 -B` 解析 release、tag、repo 和 Git 樹 JSON，重算 12 筆 12 月含 pkg 的 ChiaKey release，比對兩份倉頡 blob SHA，掃描 Payload 的 203 筆項目，並核對存證的 pkg SHA-256 字串。`uname -s` 回報 `Linux`，`command -v xcodebuild` 無輸出。
 
-**未驗證** v2.0.1 pkg 封裝與簽章、beta.4 實體 pkg 的重新雜湊與簽章有效性、兩版公證與釘選、CI 實際 runner 和 Xcode 版本、Jeff 的 Mac OS build、ARM64 建置、ad-hoc 實裝、IMK 反查與升級快取、兩版並存、候選排序與舊詞庫搬遷。
+**未驗證** v2.0.1 pkg 封裝與簽章、beta.4 實體 pkg 的重新雜湊與簽章有效性、兩版公證與釘選、CI 實際 runner 和 Xcode 版本、專案擁有者的 Mac OS build、ARM64 建置、ad-hoc 實裝、IMK 反查與升級快取、兩版並存、候選排序與舊詞庫搬遷。
